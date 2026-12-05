@@ -218,7 +218,7 @@
         if (result.paid === true && result.status === "paid") {
           trackPurchase(pending.payload, oid);
           title.textContent = "Заказ оплачен";
-          message.textContent = "Заказ № " + oid + " оплачен. Мы скоро свяжемся с вами.";
+          message.textContent = "Номер заказа: " + oid;
           try {
             storage.setItem(receiptKey, JSON.stringify(pending));
           } catch {

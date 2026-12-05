@@ -40,6 +40,77 @@ function describeCheckoutControls(form, controls) {
   }
 }
 
+const emailProviders = {
+  ru: ['mail', 'ya', 'yandex', 'inbox', 'list', 'bk', 'internet', 'xmail', 'rambler'],
+  com: ['gmail', 'icloud', 'me', 'mac', 'outlook', 'hotmail', 'live', 'msn', 'yahoo', 'protonmail', 'proton'],
+};
+const knownEmailDomains = new Set(Object.entries(emailProviders)
+  .flatMap(([suffix, providers]) => providers.map(provider => `${provider}.${suffix}`)));
+
+function closeEmailName(input, known) {
+  if (input.length < 4 || known.length < 4 || Math.abs(input.length - known.length) > 1) return false;
+  if (input.length > known.length) return closeEmailName(known, input);
+  const firstDifference = [...known].findIndex((char, index) => char !== input[index]);
+  if (firstDifference === -1) return false;
+  const before = input.slice(0, firstDifference);
+  const after = input.slice(firstDifference + 1);
+  if (input.length < known.length) return known === before + known[firstDifference] + input.slice(firstDifference);
+  return known === before + known[firstDifference] + after
+    || known === before + input[firstDifference + 1] + input[firstDifference] + input.slice(firstDifference + 2);
+}
+
+function attachEmailSuggestion(input) {
+  if (!input.parentElement) return () => {};
+  const doc = input.ownerDocument;
+  const hint = doc.createElement('div');
+  hint.className = 'storefront-email-hint';
+  const message = doc.createElement('span');
+  message.setAttribute('role', 'status');
+  const fix = doc.createElement('button');
+  fix.type = 'button';
+  fix.textContent = 'Исправить';
+  hint.append(message, fix);
+  input.parentElement.append(hint);
+
+  const review = () => {
+    const match = input.value.trim().match(/^([^\s@]+)@([^\s@]+)$/);
+    if (!match) return null;
+    const entered = match[2].toLowerCase();
+    if (knownEmailDomains.has(entered)) return null;
+    const [provider, suffix, ...extraLabels] = entered.split('.');
+    const candidates = extraLabels.length ? [] : [...knownEmailDomains];
+    const exactName = candidates.filter(domain => domain.split('.')[0] === provider);
+    const possible = exactName.length ? exactName : candidates.filter(domain => {
+      const [name, ending] = domain.split('.');
+      return ending === suffix && closeEmailName(provider, name);
+    });
+    const domain = possible.length === 1 ? possible[0] : null;
+    return { domain, address: domain ? `${match[1]}@${domain}` : null };
+  };
+  const update = () => {
+    const next = review();
+    hint.hidden = !next;
+    fix.hidden = !next?.address;
+    message.textContent = next?.address ? `Возможно, вы имели в виду ${next.domain}?`
+      : next ? 'Проверьте адрес почты, чтобы получить чек.' : '';
+  };
+  fix.addEventListener('click', () => {
+    const next = review();
+    if (!next?.address) return;
+    input.value = next.address;
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  input.addEventListener('input', update);
+  input.addEventListener('change', update);
+  update();
+  return () => {
+    input.removeEventListener('input', update);
+    input.removeEventListener('change', update);
+    hint.remove();
+  };
+}
+
 export function initCheckout(form, getPromo, cartStore = { getItems, clear, reprice }) {
   // A demand bundle must use the owning entry's in-memory cart/subscribers.
   const { getItems, clear, reprice } = cartStore;
@@ -77,6 +148,7 @@ export function initCheckout(form, getPromo, cartStore = { getItems, clear, repr
     const consent = controls.consent;
     if (consent) consent.checked = draft.consent === true;
   }
+  const removeEmailSuggestion = attachEmailSuggestion(controls.email);
   const saveDraft = () => {
     const values = Object.fromEntries(Object.keys(fields).map(key => [key, controls[key].value || '']));
     values.consent = controls.consent?.checked === true;
@@ -238,7 +310,10 @@ export function initCheckout(form, getPromo, cartStore = { getItems, clear, repr
       const paymentLink = document.createElement('a');
       paymentLink.href = paymentUrl.href;
       paymentLink.textContent = 'Перейти к оплате';
-      show('Если страница банка не открылась автоматически, нажмите «Перейти к оплате» ниже. ');
+      paymentLink.className = 'storefront-payment-link';
+      show('Страница банка не открылась?');
+      notice.dataset.state = 'payment-link';
+      button.after(notice);
       notice.appendChild(paymentLink);
       location.assign(paymentUrl.href);
     } catch (error) { failure = error; }
@@ -256,6 +331,7 @@ export function initCheckout(form, getPromo, cartStore = { getItems, clear, repr
     form.removeEventListener?.('submit', submit, true);
     cancelHold();
     unmaskPhone();
+    removeEmailSuggestion();
     notice.remove?.();
   });
 }

@@ -36,7 +36,7 @@ export function initPaymentReturn(cart, {document:doc=document, location:loc=loc
       if (result.ok!==true || result.orderId!==oid || typeof result.paid!=='boolean')throw new Error('Unconfirmed order status');
       if(result.paid===true && result.status==='paid') {
         trackPurchase(pending.payload, oid);
-        title.textContent='Заказ оплачен';message.textContent='Заказ № '+oid+' оплачен. Мы скоро свяжемся с вами.';
+        title.textContent='Заказ оплачен';message.textContent='Номер заказа: '+oid;
         // Do not erase products added/changed after going to the bank.
         try {storage.setItem(receiptKey,JSON.stringify(pending));} catch {}
         if(samePurchasedCart(cart.getItems(),pending.payload)) {try {cart.clear();} catch {}}

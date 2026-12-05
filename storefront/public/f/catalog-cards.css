@@ -272,3 +272,65 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--storefront-header-offs
 
 /* Center the catalog badge glyphs without changing the pill or header geometry. */
 [data-header-nav] .tabs-dot__header > .text-block-wrap-div { flex: 0 0 auto; text-align: center; }
+
+[data-cart-popup] .storefront-email-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #eaf5ed;
+  color: #224b32;
+  font-size: 13px;
+  line-height: 1.4;
+}
+[data-cart-popup] .storefront-email-hint button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #116035;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+[data-checkout-notice][data-state="payment-link"] {
+  width: auto !important;
+  color: #424743 !important;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.storefront-payment-link {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e8f3eb;
+  color: #165b34;
+  font-weight: 600;
+  text-decoration: none;
+}
+.storefront-payment-link:hover { background: #d7ecde; }
+.storefront-payment-link:focus-visible { outline: 2px solid #165b34; outline-offset: 3px; }
+
+[data-cart-popup] .social-text__footer { flex-wrap: wrap; gap: 12px; }
+[data-cart-popup] .social-list__wrapper .blocklist__list { display: flex; gap: 8px; }
+[data-cart-popup] .social-list__wrapper .blocklist__item-wrapper {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+}
+[data-cart-popup] .social-item__footer { width: 40px; min-width: 0; height: 40px; }
+[data-cart-popup] .social-item__footer .social__footer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+[data-cart-popup] .social-item__footer .social__img__footer { width: 100%; height: 100%; }
+[data-cart-popup] .social__img__footer img { display: block; width: 100%; height: 100%; object-fit: contain; }
