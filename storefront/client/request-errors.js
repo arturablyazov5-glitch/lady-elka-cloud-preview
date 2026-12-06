@@ -44,13 +44,13 @@ export function classifyStatus(status) {
 const cyrillic = text => typeof text === 'string' && /[а-яё]/i.test(text) ? text.slice(0, 300) : '';
 
 // POST JSON with a timeout. Resolves with the parsed body on success, otherwise throws RequestFailure.
-export async function postJson(url, payload, { timeoutMs = 20000, isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
+export async function postJson(url, payload, { timeoutMs = 20000, contentType = "application/json", isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   let timedOut = false;
   const timer = controller ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
   let response;
   try {
-    response = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    response = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': contentType },
       body: JSON.stringify(payload), signal: controller?.signal });
   } catch {
     throw new RequestFailure(timedOut ? 'timeout' : 'network');

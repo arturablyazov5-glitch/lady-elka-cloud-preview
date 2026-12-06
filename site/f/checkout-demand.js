@@ -274,7 +274,7 @@ function classifyStatus(status) {
   return "unavailable";
 }
 var cyrillic = (text) => typeof text === "string" && /[а-яё]/i.test(text) ? text.slice(0, 300) : "";
-async function postJson(url, payload, { timeoutMs = 2e4, isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
+async function postJson(url, payload, { timeoutMs = 2e4, contentType = "application/json", isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
   var _a, _b;
   const controller = typeof AbortController === "function" ? new AbortController() : null;
   let timedOut = false;
@@ -286,7 +286,7 @@ async function postJson(url, payload, { timeoutMs = 2e4, isSuccess = (response) 
   try {
     response = await fetchImpl(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": contentType },
       body: JSON.stringify(payload),
       signal: controller == null ? void 0 : controller.signal
     });
@@ -1016,7 +1016,12 @@ function initCheckout(form, getPromo, cartStore = { getItems, clear, reprice }) 
       savePending();
       const ENDPOINT = endpoint;
       const url = paymentMethod === "cash_on_delivery" ? `${ENDPOINT}?action=create-cod-order` : ENDPOINT;
-      const result = await postJson(url, payload, { timeoutMs: 3e4 });
+      const result = await postJson(url, payload, {
+        timeoutMs: 3e4,
+        contentType: paymentMethod === "card" && location.origin === "https://lady-elka.ru" &&
+          endpoint === "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/pay-v2"
+          ? "text/plain;charset=UTF-8" : "application/json"
+      });
       if (result.paid === true) {
         trackPurchase(payload, result.orderId || payload.orderId);
         clear2();
