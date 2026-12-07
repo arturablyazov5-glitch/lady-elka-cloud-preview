@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "auto-32f1856fd82fec1e8d63d8a4e2071ea3",
-  "manifest": "storefront/catalog-snapshots/auto-32f1856fd82fec1e8d63d8a4e2071ea3/manifest.json",
-  "media": "storefront/catalog-snapshots/auto-32f1856fd82fec1e8d63d8a4e2071ea3/media-manifest.json",
-  "feedsSha256": "67bb3c7383ea15fbaac9d3032edc796cf22a54067d8f22c31c1e261cda697275",
-  "activatedAt": "2026-12-02T13:01:24.109Z",
-  "previousId": "auto-9e24d97e141c4a24af9086d48b259d70"
+  "id": "auto-f578ab5bec61cbe63ad1a503e4b0b67c",
+  "manifest": "storefront/catalog-snapshots/auto-f578ab5bec61cbe63ad1a503e4b0b67c/manifest.json",
+  "media": "storefront/catalog-snapshots/auto-f578ab5bec61cbe63ad1a503e4b0b67c/media-manifest.json",
+  "feedsSha256": "f6c08a93fa41b15ddbd9dadfee895c58ac863d61529aa825fad04376be3109b2",
+  "activatedAt": "2026-12-07T23:31:57.872Z",
+  "previousId": "auto-32f1856fd82fec1e8d63d8a4e2071ea3"
 }
