@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "auto-f578ab5bec61cbe63ad1a503e4b0b67c",
+  "snapshotDate": "2026-12-07",
+  "artifactGeneratedAt": "2026-12-07T23:31:57.866Z",
+  "dataAsOf": null,
+  "productionReady": false,
+  "source": {
+    "kind": "public-read-only-catalog-export"
+  },
+  "assetCoverage": "pinned-local-media",
+  "feeds": {
+    "trees": {
+      "path": "trees.csv",
+      "status": "available",
+      "records": 248,
+      "sha256": "3228ddb6f17165331946a2d6a12e7923a4cd89dee2f2f29b5d8827da607d1ac4",
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/trees.csv",
+      "receivedAt": "2026-12-07T23:30:28.757Z",
+      "http": {
+        "status": 200,
+        "etag": null,
+        "lastModified": "Mon, 07 Dec 2026 23:30:12 GMT"
+      }
+    },
+    "decor": {
+      "path": "decor.csv",
+      "status": "available",
+      "records": 9,
+      "sha256": "0841b262ec37526dbe1fa6c1c6f5310ae8dd4d04df48f62ce9d45405fdafb10c",
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/decor.csv",
+      "receivedAt": "2026-12-07T23:30:28.784Z",
+      "http": {
+        "status": 200,
+        "etag": null,
+        "lastModified": "Mon, 07 Dec 2026 23:30:13 GMT"
+      }
+    },
+    "promos": {
+      "path": "promos.csv",
+      "status": "available",
+      "records": 12,
+      "sha256": "2c63998780ab5dd4886165b1899021b4a031fdcdd19d3164f90364d23854a679",
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/promos.csv",
+      "receivedAt": "2026-12-07T23:30:28.811Z",
+      "http": {
+        "status": 200,
+        "etag": null,
+        "lastModified": "Mon, 07 Dec 2026 23:30:13 GMT"
+      }
+    }
+  },
+  "candidate": "storefront/catalog-import/candidates/auto-f578ab5bec61cbe63ad1a503e4b0b67c",
+  "limitations": [
+    "Three separate public GETs do not prove a single merchant revision or atomic snapshot",
+    "Fetch timestamps are not historical effective dates of prices"
+  ],
+  "freshness": "current-fetch-auto-accepted",
+  "acceptance": {
+    "kind": "standing-owner-policy+automated-guards",
+    "policy": {
+      "date": "2026-10-08",
+      "source": "Explicit owner decision relayed in task 9 (catalog autosync), 2026-10-08",
+      "quote": "на сайте ВСЕГДА должны быть актуальные цены, тексты, размеры, ветки (варианты), фото и любые другие данные каталога — снапшот не должен устаревать и не должен требовать ручного «owner confirmation» на каждое обновление",
+      "scope": [
+        "prices",
+        "active",
+        "descriptions",
+        "media",
+        "promos"
+      ],
+      "authoritativeSource": "Current public Supabase catalog exports"
+    },
+    "guards": {
+      "passed": true,
+      "reportSha256": "2719ef1276a15637d6aca18928b6d940d5aff3b556edd1bbcd51c30fa813605b",
+      "checkedAt": "2026-12-07T23:31:57.865Z"
+    }
+  }
+}

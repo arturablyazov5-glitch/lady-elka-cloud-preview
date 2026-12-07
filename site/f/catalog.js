@@ -120,7 +120,7 @@
     return "unavailable";
   }
   var cyrillic = (text) => typeof text === "string" && /[а-яё]/i.test(text) ? text.slice(0, 300) : "";
-  async function postJson(url, payload, { timeoutMs = 2e4, isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
+  async function postJson(url, payload, { timeoutMs = 2e4, contentType = "application/json", isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
     var _a, _b;
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     let timedOut = false;
@@ -132,7 +132,7 @@
     try {
       response = await fetchImpl(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": contentType },
         body: JSON.stringify(payload),
         signal: controller == null ? void 0 : controller.signal
       });

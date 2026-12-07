@@ -1018,9 +1018,7 @@ function initCheckout(form, getPromo, cartStore = { getItems, clear, reprice }) 
       const url = paymentMethod === "cash_on_delivery" ? `${ENDPOINT}?action=create-cod-order` : ENDPOINT;
       const result = await postJson(url, payload, {
         timeoutMs: 3e4,
-        contentType: paymentMethod === "card" && location.origin === "https://lady-elka.ru" &&
-          endpoint === "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/pay-v2"
-          ? "text/plain;charset=UTF-8" : "application/json"
+        contentType: paymentMethod === "card" && location.origin === "https://lady-elka.ru" && endpoint === "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/pay-v2" ? "text/plain;charset=UTF-8" : "application/json"
       });
       if (result.paid === true) {
         trackPurchase(payload, result.orderId || payload.orderId);
