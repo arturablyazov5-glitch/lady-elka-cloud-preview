@@ -1,0 +1,12 @@
+{
+  "pointer": {
+    "schemaVersion": 1,
+    "id": "auto-ee4503c05b8da5fd84263b0df69dd77d",
+    "manifest": "storefront/catalog-snapshots/auto-ee4503c05b8da5fd84263b0df69dd77d/manifest.json",
+    "media": "storefront/catalog-snapshots/auto-ee4503c05b8da5fd84263b0df69dd77d/media-manifest.json",
+    "feedsSha256": "8426e3c961b6d4b32a37899197ce2a19d722b5fd0cbdd6ce27d54e5485c14f33",
+    "activatedAt": "2026-12-09T01:14:56.730Z",
+    "previousId": "auto-c20400ec8414cbbbafb421bc6e1d1a20"
+  },
+  "blog": false
+}
