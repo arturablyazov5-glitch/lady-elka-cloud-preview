@@ -44,23 +44,26 @@ export function classifyStatus(status) {
 const cyrillic = text => typeof text === 'string' && /[а-яё]/i.test(text) ? text.slice(0, 300) : '';
 
 // POST JSON with a timeout. Resolves with the parsed body on success, otherwise throws RequestFailure.
-export async function postJson(url, payload, { timeoutMs = 20000, contentType = "application/json", isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
+export async function postJson(url, payload, { timeoutMs = 20000, contentType = 'application/json', isSuccess = (response) => response.ok, fetchImpl = globalThis.fetch } = {}) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   let timedOut = false;
   const timer = controller ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
   let response;
+  let body = null;
   try {
     response = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': contentType },
       body: JSON.stringify(payload), signal: controller?.signal });
-  } catch {
-    throw new RequestFailure(timedOut ? 'timeout' : 'network');
+    body = await response.json();
+  } catch (error) {
+    if (timedOut || !response || (response.ok && error?.name !== 'SyntaxError')) {
+      throw new RequestFailure(timedOut ? 'timeout' : 'network');
+    }
   } finally { if (timer) clearTimeout(timer); }
-  let body = null;
-  try { body = await response.json(); } catch {}
   if (body && typeof body === 'object' && isSuccess(response, body)) return body;
   const result = body && typeof body === 'object' ? body : {};
   const status = Number(response.status) || 0;
-  const kind = response.ok ? (body ? 'invalid' : 'unavailable') : classifyStatus(status);
+  const kind = response.ok ? (body ? 'invalid' : 'unavailable')
+    : result.status === 'pending_review' && result.orderId ? 'pending-review' : classifyStatus(status);
   throw new RequestFailure(kind, {
     status, code: typeof result.error === 'string' ? result.error : '',
     retryAfter: retryAfterSeconds(response.headers?.get?.('Retry-After')),
@@ -80,6 +83,9 @@ export function describeFailure(error, subject = 'lead') {
   const words = subjects[subject] || subjects.lead;
   const kind = error instanceof RequestFailure ? error.kind : 'local';
   switch (kind) {
+    case 'pending-review': return { kind, contacts: true,
+      text: error.serverMessage || 'Заказ сохранён. Уточняем результат регистрации платежа.',
+      note: `Номер заказа: ${error.orderId}.` };
     case 'rate': return { kind, retryAfter: error.retryAfter,
       text: error.retryAfter ? `Слишком много попыток, попробуйте через ${formatWait(error.retryAfter)}.` : 'Слишком много попыток, попробуйте чуть позже.' };
     case 'timeout': case 'network': case 'unavailable': return { kind, contacts: true,

@@ -282,12 +282,24 @@ export function initCheckout(form, getPromo, cartStore = { getItems, clear, repr
       savePending();
       const ENDPOINT = endpoint;
       const url = paymentMethod === 'cash_on_delivery' ? `${ENDPOINT}?action=create-cod-order` : ENDPOINT;
-      const result = await postJson(url, payload, {
+      const requestOptions = {
         timeoutMs: 30000,
         contentType: paymentMethod === "card" && location.origin === "https://lady-elka.ru" &&
           endpoint === "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/pay-v2"
           ? "text/plain;charset=UTF-8" : "application/json"
-      });
+      };
+      let result;
+      try {
+        result = await postJson(url, payload, requestOptions);
+      } catch (error) {
+        const interrupted = ['network', 'timeout'].includes(error?.kind)
+          || (error?.kind === 'pending-review' && error.status === 503)
+          || (error?.kind === 'unavailable' && (error.code === 'Checkout response unavailable'
+            || (error.status >= 200 && error.status < 300)));
+        if (paymentMethod !== 'card' || !interrupted) throw error;
+        // The first request may have registered the payment. Replay the exact order.
+        result = await postJson(url, payload, requestOptions);
+      }
       if (result.paid === true) {
         trackPurchase(payload, result.orderId || payload.orderId);
         clear();
@@ -320,7 +332,7 @@ export function initCheckout(form, getPromo, cartStore = { getItems, clear, repr
       notice.dataset.state = 'payment-link';
       button.after(notice);
       notice.appendChild(paymentLink);
-      location.assign(paymentUrl.href);
+      try { location.assign(paymentUrl.href); } catch { /* The manual payment link remains available. */ }
     } catch (error) { failure = error; }
     finally { button.disabled = false; label.textContent = originalLabel; if (!failure) submitting = false; }
     // Data and cart stay intact; a failure only restores the button (or holds it for Retry-After).
