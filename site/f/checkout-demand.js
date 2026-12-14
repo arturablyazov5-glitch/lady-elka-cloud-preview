@@ -283,6 +283,7 @@ async function postJson(url, payload, { timeoutMs = 2e4, contentType = "applicat
     controller.abort();
   }, timeoutMs) : null;
   let response;
+  let body = null;
   try {
     response = await fetchImpl(url, {
       method: "POST",
@@ -290,20 +291,18 @@ async function postJson(url, payload, { timeoutMs = 2e4, contentType = "applicat
       body: JSON.stringify(payload),
       signal: controller == null ? void 0 : controller.signal
     });
-  } catch {
-    throw new RequestFailure(timedOut ? "timeout" : "network");
+    body = await response.json();
+  } catch (error) {
+    if (timedOut || !response || response.ok && (error == null ? void 0 : error.name) !== "SyntaxError") {
+      throw new RequestFailure(timedOut ? "timeout" : "network");
+    }
   } finally {
     if (timer) clearTimeout(timer);
-  }
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
   }
   if (body && typeof body === "object" && isSuccess(response, body)) return body;
   const result = body && typeof body === "object" ? body : {};
   const status = Number(response.status) || 0;
-  const kind = response.ok ? body ? "invalid" : "unavailable" : classifyStatus(status);
+  const kind = response.ok ? body ? "invalid" : "unavailable" : result.status === "pending_review" && result.orderId ? "pending-review" : classifyStatus(status);
   throw new RequestFailure(kind, {
     status,
     code: typeof result.error === "string" ? result.error : "",
@@ -329,6 +328,13 @@ function describeFailure(error, subject = "lead") {
   const words = subjects[subject] || subjects.lead;
   const kind = error instanceof RequestFailure ? error.kind : "local";
   switch (kind) {
+    case "pending-review":
+      return {
+        kind,
+        contacts: true,
+        text: error.serverMessage || "Заказ сохранён. Уточняем результат регистрации платежа.",
+        note: `Номер заказа: ${error.orderId}.`
+      };
     case "rate":
       return {
         kind,
@@ -1016,10 +1022,18 @@ function initCheckout(form, getPromo, cartStore = { getItems, clear, reprice }) 
       savePending();
       const ENDPOINT = endpoint;
       const url = paymentMethod === "cash_on_delivery" ? `${ENDPOINT}?action=create-cod-order` : ENDPOINT;
-      const result = await postJson(url, payload, {
+      const requestOptions = {
         timeoutMs: 3e4,
         contentType: paymentMethod === "card" && location.origin === "https://lady-elka.ru" && endpoint === "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/pay-v2" ? "text/plain;charset=UTF-8" : "application/json"
-      });
+      };
+      let result;
+      try {
+        result = await postJson(url, payload, requestOptions);
+      } catch (error) {
+        const interrupted = ["network", "timeout"].includes(error == null ? void 0 : error.kind) || (error == null ? void 0 : error.kind) === "pending-review" && error.status === 503 || (error == null ? void 0 : error.kind) === "unavailable" && (error.code === "Checkout response unavailable" || error.status >= 200 && error.status < 300);
+        if (paymentMethod !== "card" || !interrupted) throw error;
+        result = await postJson(url, payload, requestOptions);
+      }
       if (result.paid === true) {
         trackPurchase(payload, result.orderId || payload.orderId);
         clear2();
@@ -1052,7 +1066,10 @@ function initCheckout(form, getPromo, cartStore = { getItems, clear, reprice }) 
       notice.dataset.state = "payment-link";
       button.after(notice);
       notice.appendChild(paymentLink);
-      location.assign(paymentUrl.href);
+      try {
+        location.assign(paymentUrl.href);
+      } catch {
+      }
     } catch (error) {
       failure = error;
     } finally {
