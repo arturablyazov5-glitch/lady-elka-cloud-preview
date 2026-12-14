@@ -5,9 +5,12 @@
   "type": "module",
   "description": "Lady Elka — интернет-магазин ёлок (Taptop + Supabase + Google Sheets)",
   "scripts": {
-    "build:storefront:production": "node storefront/build.mjs --mode=production",
+    "build:storefront:production": "node scripts/build-current-storefront.mjs --mode=production",
     "catalog:sync": "node scripts/catalog-sync.mjs",
-    "test:catalog-sync": "node --test --test-concurrency=1 scripts/catalog-sync/workflow.test.mjs scripts/catalog-sync/git-timeweb.test.mjs scripts/catalog-sync/review-regressions.test.mjs scripts/catalog-sync/blog-sync.test.mjs"
+    "test:catalog-sync": "node --test --test-concurrency=1 scripts/catalog-sync/workflow.test.mjs scripts/catalog-sync/git-timeweb.test.mjs scripts/catalog-sync/review-regressions.test.mjs scripts/catalog-sync/blog-sync.test.mjs",
+    "dev:storefront": "npm run preview:storefront",
+    "build:storefront": "node scripts/build-current-storefront.mjs --mode=preview",
+    "preview:storefront": "npm run build:storefront && node storefront/server.mjs --mode=preview"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",

@@ -97,8 +97,9 @@ async function fetchPublicOnce(name,{fetchImpl=fetch,maxBytes=2_000_000,timeout=
   const storageURL=config.match(new RegExp(`export const ${key} = '([^']+)'`))?.[1];
   if(storageURL!==`https://mgnotvaahftrbifqtahf.supabase.co/storage/v1/object/public/le-catalog-feeds/${name}.csv`) throw new Error('Public feed URL not proven');
   const url=direct ? `https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/${name}.csv` : storageURL;
+  const requestUrl = direct ? `${url}?_refresh=${randomUUID()}` : url;
   let response;
-  try { response=await fetchImpl(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(timeout),headers:{Accept:'text/csv','Cache-Control':'no-cache'}}); }
+  try { response=await fetchImpl(requestUrl,{method:'GET',redirect:'error',signal:AbortSignal.timeout(timeout),headers:{Accept:'text/csv','Cache-Control':'no-cache'}}); }
   catch(error) { if(error.name==='TimeoutError' || error instanceof TypeError) error.retryable=true; throw error; }
   if([408,429,500,502,503,504].includes(response.status)) {
     await response.body?.cancel();

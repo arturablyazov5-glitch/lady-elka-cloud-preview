@@ -550,6 +550,7 @@ async function finalizePages(directory) {
         for (const [name, value] of Object.entries(imagePreviewAttributes(src, gallery))) tag = setMarkupAttribute(tag, name, String(value));
         return tag;
       });
+      if (html.includes('item__footer')) html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/f/footer-links.css"></head>');
       html = html.replace(/<\/head>/i, '<script src="/f/metrika.js" defer></script></head>');
       if (mode === 'production') html = html.replace(/<body\b[^>]*>/i, '$&<noscript><div><img src="https://mc.yandex.ru/watch/113669509" style="position:absolute; left:-9999px;" alt="" /></div></noscript>');
       await writeFile(path, rewriteSocialDestinations(html));

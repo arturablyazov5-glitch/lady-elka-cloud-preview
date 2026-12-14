@@ -1,0 +1,5 @@
+.item__footer .link.text-hover:is(:hover, :focus-visible) {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

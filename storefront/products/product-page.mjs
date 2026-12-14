@@ -77,7 +77,7 @@ function treeProperties(variant) {
 function gallery(product, variant) {
   const photos = variant?.photos || [];
   return `<div class="div div--u-ib8vguv7t dop__img__cms" data-storefront-gallery-section${photos.length > 1 ? '' : ' hidden'}>
-    <div class="text site__h3 color__h3"><span class="text-block-wrap-div">Ещё фото</span></div>
+    <div class="text site__h3 color__h3" style="margin-bottom:12px"><span class="text-block-wrap-div">Ещё фото</span></div>
     <div class="div div--u-iybiwde7h dop__img__cms" data-storefront-gallery>${photos.slice(1).map(src => {
       const preview = imagePreviewAttributes(src, true);
       const responsive = preview.srcset ? ` srcset="${escape(preview.srcset)}" sizes="${escape(preview.sizes)}"` : '';
