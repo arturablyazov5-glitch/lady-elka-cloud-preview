@@ -23,8 +23,9 @@ try {
   const guards = checkCatalog({ next: feeds });
   if (!guards.passed) throw new Error(guards.blocked.join('\n'));
 
-  const media = await pinMedia(feeds);
-  if (media.failures.length) throw new Error(`Could not pin ${media.failures.length} catalog photos`);
+  // Catalog uploads get new URLs. Reuse verified bytes for URLs in the fresh export.
+  const media = await pinMedia(feeds, { refreshRemote: false });
+  if (media.failures.length) throw new Error(media.failures.map(({ rawURL, error }) => `${rawURL}: ${error}`).join('\n'));
   await accept(inputs, { output: candidateDir });
   const routeFile = join(dirname(readPointer().manifestPath), 'auto-routes.json');
   const autoRoutes = await readFile(routeFile, 'utf8').then(JSON.parse).catch(error => {
