@@ -374,7 +374,7 @@ function rewriteSocialLogoSources(html) {
   });
 }
 function rewriteMadeInRussiaLogo(html) {
-  const imageSource = '/f/widgets/social/made-in-russia-full.svg';
+  const imageSource = 'https://trace-logos.ru/assets/logos/svgs/made-in-russia-full.svg';
   return html.replace(/<div\b[^>]*\bmade-in-ru__img\b[^>]*>[\s\S]*?<\/div>/gi, wrapper =>
     wrapper.replace(/<img\b[^>]*\balt=(['"])сделано в россии\1[^>]*>/i, image => {
       image = setMarkupAttribute(image, 'src', imageSource);
@@ -542,7 +542,7 @@ async function finalizePages(directory) {
           '$1$2 legal-document$3')
           .replace(/<\/head>/i, '<link rel="stylesheet" href="/f/legal-documents.css"></head>');
       }
-      html = html.replace(/https:\/\/trace-logos\.ru\/assets\/logos\/svgs\/(max|telegram|whatsapp|instagram|youtube|made-in-russia-full)\.svg/g, '/f/widgets/social/$1.svg');
+      html = html.replace(/https:\/\/trace-logos\.ru\/assets\/logos\/svgs\/(max|telegram|whatsapp|instagram|youtube)\.svg/g, '/f/widgets/social/$1.svg');
       html = html.replace(/<img\b[^>]*>/gi, (tag, offset) => {
         const src = /\bsrc=['"]([^'"]+)['"]/.exec(tag)?.[1];
         if (!thumbnails[src] || /product__img__cms[^>]*data-storefront-image[^>]*>\s*$/.test(html.slice(Math.max(0, offset - 300), offset))) return tag;
