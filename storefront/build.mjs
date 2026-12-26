@@ -521,6 +521,23 @@ function rewriteSocialDestinations(html) {
   return html.replace(/(\bhref=)(['"])([^'"]*)\2/gi, (attribute, prefix, quote, href) =>
     socialDestinations[href] ? prefix + quote + socialDestinations[href] + quote : attribute);
 }
+const webSiteJsonLd = `<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://lady-elka.ru/#website",
+  "url": "https://lady-elka.ru/",
+  "name": "Lady Elka",
+  "creator": {
+    "@type": "Person",
+    "@id": "https://trace-logos.ru/#person-rafael-mansurov",
+    "name": "Рафаэль Мансуров",
+    "url": "https://trace-logos.ru/rafael-mansurov/"
+  },
+  "creditText": "Разработчик сайта — Рафаэль Мансуров"
+}
+</script>
+`;
 const indexedTitles = new Map(), pageCanonicals = new Map();
 async function finalizePages(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -553,6 +570,7 @@ async function finalizePages(directory) {
       if (html.includes('item__footer')) html = html.replace(/<\/head>/i, '<link rel="stylesheet" href="/f/footer-links.css"></head>');
       html = html.replace(/<\/head>/i, '<script src="/f/metrika.js" defer></script></head>');
       if (mode === 'production') html = html.replace(/<body\b[^>]*>/i, '$&<noscript><div><img src="https://mc.yandex.ru/watch/113669509" style="position:absolute; left:-9999px;" alt="" /></div></noscript>');
+      if (route === '/' || route === '/main') html = html.replace(/<\/head>/i, webSiteJsonLd + '</head>');
       await writeFile(path, rewriteSocialDestinations(html));
     }
   }
