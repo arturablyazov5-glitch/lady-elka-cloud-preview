@@ -1,4 +1,4 @@
-const LE_SW_CONFIG = {"release":"d532359069269f556dd150dd190f3601e529d8b4d52531aed9246dec1b906f4b","kill":true,"assets":{}};
+const LE_SW_CONFIG = {"release":"4c09b878ed71d66d811c8192345de8983ea883e9ce773beccbdd4b12afc06662","kill":true,"assets":{}};
 /* Generated /sw.js prepends LE_SW_CONFIG. Only content-addressed static assets
    belong here. No precache, no API/HTML storage, no background revalidation. */
 const { kill, assets } = LE_SW_CONFIG;
