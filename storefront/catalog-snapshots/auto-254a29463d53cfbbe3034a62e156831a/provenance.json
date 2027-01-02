@@ -1,0 +1,43 @@
+{
+  "acceptance": {
+    "kind": "standing-owner-policy+automated-guards",
+    "policy": {
+      "date": "2026-10-08",
+      "source": "Explicit owner decision relayed in task 9 (catalog autosync), 2026-10-08",
+      "quote": "на сайте ВСЕГДА должны быть актуальные цены, тексты, размеры, ветки (варианты), фото и любые другие данные каталога — снапшот не должен устаревать и не должен требовать ручного «owner confirmation» на каждое обновление",
+      "scope": [
+        "prices",
+        "active",
+        "descriptions",
+        "media",
+        "promos"
+      ],
+      "authoritativeSource": "Current public Supabase catalog exports"
+    },
+    "guards": {
+      "passed": true,
+      "reportSha256": "386f8b9bd4973124eaefc712f31585858782f4d250a9ecde1e1e8cdf5823392f",
+      "checkedAt": "2027-01-02T10:27:30.733Z"
+    }
+  },
+  "feeds": {
+    "trees": {
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/trees.csv",
+      "receivedAt": "2027-01-02T10:27:17.930Z",
+      "sha256": "716eca4169c6155b9c940af8147d87dce329a7bfe970f65769da6de0c9cff0dc",
+      "bytes": 308252
+    },
+    "decor": {
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/decor.csv",
+      "receivedAt": "2027-01-02T10:27:18.263Z",
+      "sha256": "7a7f8f0c66100e701dc1b1845823bac376ff3ae3c51470a250e23bfeafed4901",
+      "bytes": 3251
+    },
+    "promos": {
+      "source": "https://mgnotvaahftrbifqtahf.supabase.co/functions/v1/catalog/feeds/promos.csv",
+      "receivedAt": "2027-01-02T10:27:18.508Z",
+      "sha256": "53cbafb01d9835cf6e2f27ba3c09f7d8926581af3cf15c8c0a9efb8fd4cb7544",
+      "bytes": 492
+    }
+  }
+}
